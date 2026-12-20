@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# bash_macos
+
+# Settings that only work on macOS. `bash_linux` gives the shared command names
+# their Linux meaning.
+
+# Make VS Code the default editor
+export EDITOR="code-insiders -w"
+
+# IP addresses
+# `ip` is a core network command on Linux, so `myip` is the name that works on
+# both systems.
+alias ip="dig +short myip.opendns.com @resolver1.opendns.com"
+alias myip="ip"
+alias localip="ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1"
+
+# Flush DNS cache
+alias flushdns="dscacheutil -flushcache"
+
+# Empty the Trash on all mounted volumes and the main HDD
+alias emptytrash="sudo rm -rfv /Volumes/*/.Trashes; sudo rm -rfv ~/.Trash"
+
+# Show/hide hidden files in Finder
+alias showdotfiles="defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder"
+alias hidedotfiles="defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder"
+
+# Hide/show all desktop icons (useful when presenting)
+alias showdeskicons="defaults write com.apple.finder CreateDesktop -bool true && killall Finder"
+alias hidedeskicons="defaults write com.apple.finder CreateDesktop -bool false && killall Finder"

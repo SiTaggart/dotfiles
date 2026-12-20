@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# zsh_handoff
+
+# Open zsh in new Linux terminals. Omarchy owns `~/.bashrc` and expects bash as
+# the login shell, so the installer adds one line there that sources this file.
+# Scripts keep bash, and typing `bash` inside zsh still opens bash.
+if [[ $- == *i* && -t 0 && -z ${BASH_EXECUTION_STRING:-} && $(</proc/$PPID/comm) != zsh ]] &&
+    command -v zsh >/dev/null; then
+    shopt -q login_shell && exec zsh --login
+    exec zsh
+fi

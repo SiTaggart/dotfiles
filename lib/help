@@ -3,7 +3,7 @@
 run_help() {
 
 cat <<EOT
-macOS dotfiles - Simon Taggart - http://simontaggart.com/
+Dotfiles - Simon Taggart - http://simontaggart.com/
 
 Usage: $(basename "$0") [options]
 

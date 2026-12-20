@@ -30,11 +30,16 @@ cd "${DOTFILES_DIRECTORY}"
 source ./lib/help
 source ./lib/list
 source ./lib/utils
-source ./lib/brew
-source ./lib/bun
 source ./lib/ssh
 source ./lib/oh_my_zsh
-source ./lib/fonts
+
+# Each platform file defines the same four functions: prepare_platform,
+# install_packages, link_platform_files and finish_platform.
+case "${OSTYPE}" in
+    darwin*) source ./lib/macos ;;
+    linux*) source ./lib/linux ;;
+    *) e_error "Unsupported system: ${OSTYPE}"; exit 1 ;;
+esac
 
 # Here we go.. ask for the administrator password upfront and run a
 # keep-alive to update existing `sudo` time stamp until script has finished
@@ -64,38 +69,7 @@ do
     esac
 done
 
-# -----------------------------------------------------------------------------
-# XCode
-# -----------------------------------------------------------------------------
-if type xcode-select >/dev/null 2>&1 && xpath=$( xcode-select --print-path ) &&
-	test -d "${xpath}" && test -x "${xpath}" ; then
-	e_header "Xcode already installed. Skipping."
-else
-	step "Installing Xcode…"
-	xcode-select --install
-	e_success "Xcode installed!"
-fi
-
-# Before relying on Homebrew, check that packages can be compiled
-if ! type_exists 'gcc'; then
-    e_error "The XCode Command Line Tools must be installed first."
-    printf "  Download them from: https://developer.apple.com/downloads\n"
-    printf "  Then run: bash ~/.dotfiles/bin/dotfiles\n"
-    exit 1
-fi
-
-# Check for Homebrew
-if ! type_exists 'brew'; then
-    e_header "Installing Homebrew..."
-    ## Don't prompt for confirmation when installing homebrew
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" < /dev/null
-fi
-
-# Check for git
-if ! type_exists 'git'; then
-    e_header "Installing Git..."
-    brew install git
-fi
+prepare_platform
 
 # Initialize the git repository if it's missing
 if ! is_git_repo; then
@@ -134,14 +108,7 @@ if $no_packages; then
     printf "Skipped package installations.\n"
 else
     printf "Updating packages...\n"
-    # Install Homebrew formulae
-    run_brew
-    # Install global packages with bun
-    run_bun
-    # Install oh-my-zsh
-    run_oh_my_zsh
-    # Install fonts
-    run_fonts
+    install_packages
 fi
 
 if ! type_exists 'oh-my-posh'; then
@@ -165,15 +132,11 @@ mirrorfiles() {
     rsync -a --quiet "${DOTFILES_DIRECTORY}/git/gitconfig" "${HOME}/.gitconfig"
 
     # Create the necessary symbolic links between the `.dotfiles` and `HOME`
-    # directory. The `bash_profile` sources other files directly from the
-    # `.dotfiles` repository.
-    link "shell/bashrc"       ".bashrc"
-    link "shell/bash_profile" ".bash_profile"
-    link "shell/curlrc"       ".curlrc"
-    link "shell/inputrc"      ".inputrc"
+    # directory.
     link "git/gitattributes"  ".gitattributes"
     link "git/gitignore"      ".gitignore"
     link "zsh/zshrc"          ".zshrc"
+    link_platform_files
 
     e_success "Dotfiles update complete!"
 }
@@ -183,18 +146,9 @@ seek_confirmation "Warning: This step may overwrite your existing dotfiles."
 
 if is_confirmed; then
     mirrorfiles
-    source "${HOME}/.bash_profile"
 else
     printf "Aborting...\n"
     exit 1
 fi
 
-# Ask before potentially overwriting macOS defaults
-seek_confirmation "Warning: This step may modify your macOS system defaults."
-
-if is_confirmed; then
-    bash ./bin/osxdefaults
-    e_success "macOS settings updated! You may need to restart."
-else
-    printf "Skipped macOS settings update.\n"
-fi
+finish_platform

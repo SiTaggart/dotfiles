@@ -20,6 +20,7 @@ load_dotfiles() {
     declare -a files=()
 
     files+=("$HOME/.dotfiles/shell/bash_options") # Options
+    files+=("$HOME/.dotfiles/shell/bash_macos") # macOS settings
     files+=("$HOME/.dotfiles/shell/bash_exports") # Exports
     files+=("$HOME/.dotfiles/shell/bash_aliases") # Aliases
     files+=("$HOME/.dotfiles/shell/functions/"*) # Functions

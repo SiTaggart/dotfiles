@@ -1,0 +1,74 @@
+#!/bin/bash
+
+# The macOS half of `bin/dotfiles`. `lib/linux` defines the same functions.
+
+source ./lib/brew
+source ./lib/bun
+source ./lib/fonts
+
+prepare_platform() {
+    if type xcode-select >/dev/null 2>&1 && xpath=$( xcode-select --print-path ) &&
+        test -d "${xpath}" && test -x "${xpath}" ; then
+        e_header "Xcode already installed. Skipping."
+    else
+        step "Installing Xcode…"
+        xcode-select --install
+        e_success "Xcode installed!"
+    fi
+
+    # Before relying on Homebrew, check that packages can be compiled
+    if ! type_exists 'gcc'; then
+        e_error "The XCode Command Line Tools must be installed first."
+        printf "  Download them from: https://developer.apple.com/downloads\n"
+        printf "  Then run: bash ~/.dotfiles/bin/dotfiles\n"
+        exit 1
+    fi
+
+    # Check for Homebrew
+    if ! type_exists 'brew'; then
+        e_header "Installing Homebrew..."
+        ## Don't prompt for confirmation when installing homebrew
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" < /dev/null
+    fi
+
+    # Check for git
+    if ! type_exists 'git'; then
+        e_header "Installing Git..."
+        brew install git
+    fi
+}
+
+install_packages() {
+    # Install Homebrew formulae
+    run_brew
+    # Install global packages with bun
+    run_bun
+    # Install oh-my-zsh
+    run_oh_my_zsh
+    # Install fonts
+    run_fonts
+}
+
+link_platform_files() {
+    # The `bash_profile` sources other files directly from the `.dotfiles`
+    # repository.
+    link "shell/bashrc"        ".bashrc"
+    link "shell/bash_profile"  ".bash_profile"
+    link "shell/curlrc"        ".curlrc"
+    link "shell/inputrc"       ".inputrc"
+    link "git/gitconfig_macos" ".gitconfig.macos"
+
+    source "${HOME}/.bash_profile"
+}
+
+finish_platform() {
+    # Ask before potentially overwriting macOS defaults
+    seek_confirmation "Warning: This step may modify your macOS system defaults."
+
+    if is_confirmed; then
+        bash ./bin/osxdefaults
+        e_success "macOS settings updated! You may need to restart."
+    else
+        printf "Skipped macOS settings update.\n"
+    fi
+}
