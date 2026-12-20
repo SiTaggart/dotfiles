@@ -2,9 +2,6 @@
 
 # bash_config
 
-# Make VS Code the default editor
-export EDITOR="code-insiders -w"
-
 # Ignore duplicate commands in the history
 export HISTCONTROL=ignoredups
 

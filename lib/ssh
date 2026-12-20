@@ -23,19 +23,23 @@ fi
 
 eval "$(ssh-agent -s)"
 
-# Add key to ssh-agent and store passphrase in keychain (macOS)
-if ! ssh-add --apple-use-keychain "${key_path}" >/dev/null 2>&1; then
+# Add key to ssh-agent, and store the passphrase in the keychain on macOS
+if [[ "${OSTYPE}" != darwin* ]]; then
+    ssh-add "${key_path}"
+elif ! ssh-add --apple-use-keychain "${key_path}" >/dev/null 2>&1; then
     ssh-add -K "${key_path}" >/dev/null 2>&1 || ssh-add "${key_path}"
 fi
 
-# Add macOS-specific ssh config if missing
+# Add ssh config if missing
 if [[ -e "$HOME/.ssh/config" ]]; then
-    echo "ssh config already exists. Skipping adding macOS-specific settings..."
+    echo "ssh config already exists. Skipping adding default settings..."
 else
-    echo "Writing macOS-specific settings to ssh config..."
+    echo "Writing default settings to ssh config..."
     cat <<'EOT' >> "$HOME/.ssh/config"
 Host *
   AddKeysToAgent yes
+  # Only macOS has UseKeychain. Other systems reject it without this line.
+  IgnoreUnknown UseKeychain
   UseKeychain yes
   IdentityFile ~/.ssh/id_ed25519
 EOT

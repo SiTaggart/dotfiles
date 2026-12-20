@@ -25,26 +25,8 @@ alias lat="ls -AGFoth"
 # Concatenate and print content of files (add line numbers)
 alias catn="cat -n"
 
-# IP addresses
-alias ip="dig +short myip.opendns.com @resolver1.opendns.com"
-alias localip="ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1"
-
 # Copy my public key to the pasteboard
 alias pubkey='for f in ~/.ssh/id_ed25519.pub ~/.ssh/id_rsa.pub; do [[ -f "$f" ]] && { pbcopy < "$f"; printf "=> Public key copied to pasteboard (%s).\n" "$f"; break; }; done'
-
-# Flush DNS cache
-alias flushdns="dscacheutil -flushcache"
-
-# Empty the Trash on all mounted volumes and the main HDD
-alias emptytrash="sudo rm -rfv /Volumes/*/.Trashes; sudo rm -rfv ~/.Trash"
-
-# Show/hide hidden files in Finder
-alias showdotfiles="defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder"
-alias hidedotfiles="defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder"
-
-# Hide/show all desktop icons (useful when presenting)
-alias showdeskicons="defaults write com.apple.finder CreateDesktop -bool true && killall Finder"
-alias hidedeskicons="defaults write com.apple.finder CreateDesktop -bool false && killall Finder"
 
 # Git
 alias gti="git"

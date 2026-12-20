@@ -50,10 +50,15 @@ plugins=(git brew npm bun sudo)
 
 # User configuration
 
+case "$OSTYPE" in
+  darwin*) source $HOME/.dotfiles/shell/bash_macos ;;
+  linux*) source $HOME/.dotfiles/shell/bash_linux ;;
+esac
 source $HOME/.dotfiles/shell/bash_exports
 source $HOME/.dotfiles/shell/bash_aliases
 
 [[ -f /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 [[ -d /opt/homebrew/bin ]] && export PATH="/opt/homebrew/bin:$PATH"
 [[ -d /opt/homebrew/sbin ]] && export PATH="/opt/homebrew/sbin:$PATH"
@@ -128,7 +133,7 @@ eval "$(fnm env --use-on-cd)"
 export PATH="$PATH:$HOME/.local/bin"
 
 # pnpm
-export PNPM_HOME="$HOME/Library/pnpm"
+export PNPM_HOME="${PNPM_HOME:-$HOME/Library/pnpm}"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;

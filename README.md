@@ -1,12 +1,12 @@
 # Dotfiles (Simon Taggart)
 
-My macOS dotfiles.
+My dotfiles for macOS and [Omarchy](https://omarchy.org) Linux.
 
 ## How to install
 
-The installation step requires the [XCode Command Line
-Tools](https://developer.apple.com/downloads) and may overwrite existing
-dotfiles in your HOME.
+The same command installs on both systems. It may overwrite existing dotfiles
+in your HOME. macOS also requires the [XCode Command Line
+Tools](https://developer.apple.com/downloads).
 
 ```bash
 $ bash -c "$(curl -fsSL https://raw.githubusercontent.com/SiTaggart/dotfiles/main/bin/dotfiles)"
@@ -23,7 +23,7 @@ You should run the update when:
 - You make a change to `~/.dotfiles/git/gitconfig` (the only file that is
   copied rather than symlinked).
 - You want to pull changes from the remote repository.
-- You want to update Homebrew formulae and global packages.
+- You want to update Homebrew formulae and global packages (macOS).
 
 Run the dotfiles command:
 
@@ -52,6 +52,30 @@ Options:
     </tr>
 </table>
 
+## macOS and Linux
+
+Most files are shared. Each system has one file for its shell settings and one
+for its installation steps:
+
+- `shell/bash_macos` and `shell/bash_linux` give the same commands the right
+  meaning on each system. `open`, `pbcopy`, `pbpaste`, `myip`, `localip` and
+  `flushdns` work on both.
+- `lib/macos` and `lib/linux` define the same four functions, which
+  `bin/dotfiles` calls in order.
+- `git/gitconfig_macos` holds the Keychain, Kaleidoscope and VS Code settings.
+  Only macOS links it.
+
+On Linux, the installer works with Omarchy and does not replace its files:
+
+- `~/.bashrc` stays in place. The installer adds one line that opens zsh in new
+  terminals. Run `bash` to use Omarchy's own shell and shortcuts.
+- Omarchy provides the apps, fonts and default editor. Use `omarchy update` to
+  update packages.
+- `curlrc` and `inputrc` are not linked. `curlrc` identifies curl as a browser,
+  and services such as `wttr.in` then return a web page instead of text.
+
+To go back to bash, delete the `zsh_handoff` line from `~/.bashrc`.
+
 ## Features
 
 ## Inspiration / modernization notes
@@ -60,13 +84,17 @@ See `docs/inspiration.md` for a menu of common dotfiles patterns and settings yo
 
 ### Automatic software installation
 
-Homebrew formulae:
+Homebrew formulae (macOS):
 
 - Managed by `lib/brew` (formulae + casks), including: coreutils, git, bash, node, fnm, gh, mas, postgresql, zsh, ripgrep.
 
-Global packages:
+Global packages (macOS):
 
 - Managed by `lib/bun` (global packages installed with bun).
+
+Arch packages (Linux):
+
+- Managed by `lib/linux`, which adds only what Omarchy does not include.
 
 ### Custom macOS defaults
 
@@ -99,9 +127,10 @@ Use Oceanic Next iTerm port, found here: [https://github.com/mhartington/oceanic
 ### ZSH and Oh My Posh
 
 Oh My Zsh continues to provide plugins and shell behavior, while Oh My Posh
-owns the prompt. Homebrew installs the binary, and `zsh/oh-my-posh.omp.json`
-is the tracked local theme used by `zsh/zshrc`; shell startup does not download
-a theme. Terminals should use one of the Nerd Fonts provisioned by `lib/fonts`.
+owns the prompt. Homebrew installs the binary on macOS, and mise installs it on
+Linux. `zsh/oh-my-posh.omp.json` is the tracked local theme used by `zsh/zshrc`;
+shell startup does not download a theme. Terminals should use a Nerd Font:
+`lib/fonts` provides them on macOS, and Omarchy includes one.
 
 Claude Code renders its status line with the same palette. Its settings point
 `statusLine` at `bin/claude-statusline`, which forwards the session payload to

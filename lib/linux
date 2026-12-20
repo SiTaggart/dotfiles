@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# The Linux half of `bin/dotfiles`. `lib/macos` defines the same functions.
+
+prepare_platform() {
+    if ! type_exists 'omarchy'; then
+        e_error "Linux support needs Omarchy (https://omarchy.org)."
+        exit 1
+    fi
+}
+
+install_packages() {
+    # Omarchy already provides the fonts and command-line tools that the shell
+    # uses, and `omarchy update` keeps them current. Add only what is missing.
+    e_header "Installing missing packages..."
+    omarchy pkg add zsh zsh-autosuggestions fnm github-cli || exit 1
+
+    run_oh_my_zsh
+
+    # Oh My Posh is not in the Arch repositories
+    type_exists 'oh-my-posh' || mise use --global oh-my-posh
+
+    # Without a default version, fnm asks to install one on every `cd`
+    fnm default >/dev/null 2>&1 || fnm install --lts
+}
+
+link_platform_files() {
+    # Omarchy owns `~/.bashrc`, so add to it rather than replace it. The line
+    # goes first because zsh does not need the rest of the file.
+    local handoff="source ~/.dotfiles/shell/zsh_handoff # Open zsh in new terminals"
+
+    grep -qxF "${handoff}" "${HOME}/.bashrc" || sed -i "1i ${handoff}" "${HOME}/.bashrc"
+}
+
+finish_platform() {
+    printf "Open a new terminal to use zsh.\n"
+}

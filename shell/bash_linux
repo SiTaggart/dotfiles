@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# bash_linux
+
+# Settings for Omarchy. These give the command names from `bash_macos` their
+# Linux meaning.
+
+# Omarchy's PATH, locale, and default editor and browser
+source /usr/share/omarchy/default/bash/envs
+
+# pnpm's standard location on Linux
+export PNPM_HOME="$HOME/.local/share/pnpm"
+
+# Copy to and paste from the clipboard
+pbcopy() { wl-copy "$@"; }
+pbpaste() { wl-paste --no-newline "$@"; }
+
+# Open a file or URL in its default app. `setsid` keeps the app open when the
+# terminal closes.
+open() { setsid -f xdg-open "$@" >/dev/null 2>&1; }
+
+# IP addresses
+alias myip="curl -4fsS https://icanhazip.com"
+alias localip="ip route get 1.1.1.1 | sed -n 's/.* src \([^ ]*\).*/\1/p'"
+
+# Flush DNS cache
+alias flushdns="resolvectl flush-caches"
